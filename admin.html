@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Адмінпанель | BLOOM FLOWERS</title>
+
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="icon" href="favicon.svg">
+
+  <script type="module" src="js/admin.js"></script>
+</head>
+
+<body>
+
+  <main class="admin-container">
+
+    <section class="login-section" id="loginSection">
+
+      <div class="login-card">
+
+        <h1>BLOOM<span>.</span></h1>
+
+        <p class="login-subtitle">
+          Панель адміністратора
+        </p>
+
+        <form id="loginForm" method="post">
+
+          <div class="form-group">
+            <label for="adminEmail">Email</label>
+
+            <input type="email" id="adminEmail" name="email" autocomplete="username" required>
+          </div>
+
+          <div class="form-group">
+            <label for="adminPassword">Пароль</label>
+
+            <input type="password" id="adminPassword" name="password" autocomplete="current-password" required>
+          </div>
+
+          <button type="submit" id="loginButton">
+            Увійти
+          </button>
+
+          <p class="login-error" id="loginError" role="alert"></p>
+
+        </form>
+
+      </div>
+
+    </section>
+
+    <section class="dashboard-section" id="dashboardSection" hidden>
+
+      <header class="admin-header">
+
+        <h2>Панель керування</h2>
+
+        <button type="button" id="logoutButton">
+          Вийти
+        </button>
+
+      </header>
+
+      <div class="dashboard-content">
+
+        <div class="dashboard-heading">
+          <div>
+            <h3>Керування букетами</h3>
+            <p>Товари вашого квіткового магазину</p>
+          </div>
+
+          <button type="button" id="addProductButton">
+            + Додати букет
+          </button>
+        </div>
+
+        <p id="productsMessage" role="status"></p>
+
+        <div class="admin-products" id="adminProducts">
+          <!-- Букети завантажуються через JavaScript -->
+        </div>
+
+        <section class="product-editor" id="productEditor" hidden>
+          <h3>Редагування букета</h3>
+
+          <form id="editProductForm">
+            <input type="hidden" id="editProductId">
+
+            <div class="form-group">
+              <label for="editProductName">Назва</label>
+              <input type="text" id="editProductName" required maxlength="100">
+            </div>
+
+            <div class="form-group">
+              <label for="editProductPrice">Ціна (грн)</label>
+              <input type="number" id="editProductPrice" min="0" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+              <label for="editProductDescription">Опис</label>
+              <textarea id="editProductDescription" rows="4" maxlength="1000"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="editProductImage">Шлях до фотографії</label>
+              <input type="text" id="editProductImage">
+            </div>
+
+            <label class="availability-field">
+              <input type="checkbox" id="editProductAvailable">
+              Є в наявності
+            </label>
+
+            <div class="editor-actions">
+              <button type="submit" id="saveProductButton">
+                Зберегти
+              </button>
+
+              <button type="button" id="cancelEditButton">
+                Скасувати
+              </button>
+            </div>
+
+            <p id="editProductMessage" role="status"></p>
+          </form>
+        </section>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</body>
+
+</html>
