@@ -110,21 +110,28 @@
 
             <div class="orders-heading">
 
-              <div class="orders-filters">
-                <label for="ordersFilter">Фільтр замовлень:</label>
+              <div class="orders-filters" id="ordersFilter" role="group" aria-label="Фільтр замовлень">
 
-                <select id="ordersFilter">
-                  <option value="all">Усі замовлення</option>
-                  <option value="new">Нові</option>
-                  <option value="processing">У роботі</option>
-                  <option value="completed">Виконані</option>
-                  <option value="cancelled">Скасовані</option>
-                </select>
-              </div>
+                <button type="button" class="filter-btn active" data-status="all">
+                  Усі
+                </button>
 
-              <div>
-                <h3>Замовлення</h3>
-                <p>Керування замовленнями покупців</p>
+                <button type="button" class="filter-btn" data-status="new">
+                  Нові
+                </button>
+
+                <button type="button" class="filter-btn" data-status="processing">
+                  У роботі
+                </button>
+
+                <button type="button" class="filter-btn" data-status="completed">
+                  Виконані
+                </button>
+
+                <button type="button" class="filter-btn" data-status="cancelled">
+                  Скасовані
+                </button>
+
               </div>
 
               <button type="button" id="refreshOrdersButton">

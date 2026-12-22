@@ -966,3 +966,58 @@ input:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================
+   ORDER FILTER BUTTONS
+========================= */
+
+.orders-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin: 25px 0 30px;
+}
+
+.filter-btn {
+  padding: 12px 20px;
+
+  background: #fff;
+  color: #203c30;
+
+  border: 1px solid #d9ded8;
+  border-radius: 30px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.filter-btn:hover {
+  background: #edf3ee;
+  border-color: #203c30;
+}
+
+.filter-btn.active {
+  background: #203c30;
+  color: #fff;
+  border-color: #203c30;
+}
+
+.filter-btn:focus-visible {
+  outline: 3px solid #c9a77b;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .orders-filters {
+    gap: 8px;
+  }
+
+  .filter-btn {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+}

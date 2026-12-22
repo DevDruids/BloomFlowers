@@ -58,6 +58,8 @@ function showDashboard() {
 
   switchAdminTab("products");
   loadProducts();
+
+  subscribeToOrders();
 }
 
 function showLogin() {
@@ -192,6 +194,11 @@ loginForm.addEventListener("submit", async event => {
 });
 
 logoutButton.addEventListener("click", async () => {
+  if (ordersChannel) {
+    await supabase.removeChannel(ordersChannel);
+    ordersChannel = null;
+  }
+
   await supabase.auth.signOut();
   showLogin();
 });
@@ -419,6 +426,33 @@ const ORDER_STATUSES = {
   cancelled: "Скасовано"
 };
 
+let ordersChannel = null;
+
+function subscribeToOrders() {
+  if (ordersChannel) return;
+
+  ordersChannel = supabase
+    .channel("admin-orders")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "orders"
+      },
+      (payload) => {
+        console.log("Зміна замовлення:", payload);
+
+        if (!ordersPanel.hidden) {
+          loadOrders();
+        }
+      }
+    )
+    .subscribe((status) => {
+      console.log("Realtime:", status);
+    });
+}
+
 async function loadOrders() {
   ordersMessage.textContent = "Завантаження замовлень...";
   adminOrders.replaceChildren();
@@ -556,6 +590,8 @@ async function loadOrders() {
           }
 
           order.status = newStatus;
+          card.dataset.status = newStatus;
+          filterOrders();
 
           statusBadge.className =
             `order-badge status-${newStatus}`;
@@ -600,6 +636,8 @@ async function loadOrders() {
       adminOrders.appendChild(card);
     });
 
+    filterOrders();
+
   } catch (error) {
     console.error(error);
 
@@ -609,15 +647,32 @@ async function loadOrders() {
 }
 
 function filterOrders() {
-  const selectedStatus = ordersFilter.value;
+  const activeButton = ordersFilter.querySelector(".filter-btn.active");
+
+  const selectedStatus = activeButton.dataset.status;
+
   const allOrders = document.querySelectorAll(".admin-order");
 
   allOrders.forEach(order => {
-    console.log(order.dataset.status);
+    order.hidden =
+      selectedStatus !== "all" &&
+      order.dataset.status !== selectedStatus;
   });
 }
 
-ordersFilter.addEventListener("change", filterOrders);
+ordersFilter.addEventListener("click", event => {
+  const button = event.target.closest(".filter-btn");
+
+  if (!button) return;
+
+  ordersFilter.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  button.classList.add("active");
+
+  filterOrders();
+});
 
 refreshOrdersButton.addEventListener("click", loadOrders);
 
