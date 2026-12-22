@@ -1,4 +1,5 @@
 import { fetchProducts } from "./products.js";
+import { supabase } from "./supbase.js";
 
 import {
     addToCart,
@@ -245,7 +246,9 @@ function openModal(name, price, description, productId) {
     modal.classList.add("active");
     modal.setAttribute("aria-hidden", "false");
 
-    document.body.classList.add("modal-open");
+    if (!cartPanel.classList.contains("active")) {
+        document.body.classList.remove("modal-open");
+    }
 
     document.querySelector("header").inert = true;
     document.querySelector("main").inert = true;
@@ -551,31 +554,194 @@ cartCheckout.addEventListener("click", showCheckout);
 
 checkoutBack.addEventListener("click", showCartItems);
 
-checkoutForm.addEventListener("submit", (event) => {
+// =========================
+// ORDER POPUP
+// =========================
+
+const orderPopup = document.querySelector("#orderPopup");
+const orderPopupTitle = document.querySelector("#orderPopupTitle");
+const orderPopupMessage = document.querySelector("#orderPopupMessage");
+const orderPopupIcon = document.querySelector("#orderPopupIcon");
+const orderPopupClose = document.querySelector("#orderPopupClose");
+const orderPopupOverlay = document.querySelector(".order-popup-overlay");
+
+let popupPreviousFocus = null;
+
+function showOrderPopup(type, title, message) {
+    popupPreviousFocus = document.activeElement;
+
+    orderPopupIcon.innerHTML = type === "success"
+        ? '<i class="bi bi-check2"></i>'
+        : '<i class="bi bi-x-lg"></i>';
+    orderPopupTitle.textContent = title;
+    orderPopupMessage.textContent = message;
+
+    orderPopup.hidden = false;
+    document.body.classList.add("modal-open");
+
+    orderPopupClose.focus();
+}
+
+function closeOrderPopup() {
+    orderPopup.hidden = true;
+    document.body.classList.remove("modal-open");
+
+    if (popupPreviousFocus?.isConnected) {
+        popupPreviousFocus.focus();
+    }
+}
+
+orderPopupClose.addEventListener("click", closeOrderPopup);
+orderPopupOverlay.addEventListener("click", closeOrderPopup);
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !orderPopup.hidden) {
+        closeOrderPopup();
+    }
+});
+
+const customerPhone = document.querySelector("#customerPhone");
+
+customerPhone.addEventListener("input", () => {
+    customerPhone.setCustomValidity("");
+});
+
+function formatPhone(value) {
+    let digits = value.replace(/\D/g, "");
+
+    if (digits.startsWith("380")) {
+        digits = digits.slice(3);
+    } else if (digits.startsWith("0")) {
+        digits = digits.slice(1);
+    }
+
+    digits = digits.slice(0, 9);
+
+    let result = "+380";
+
+    if (digits.length > 0) {
+        result += " (" + digits.slice(0, 2);
+    }
+
+    if (digits.length >= 2) {
+        result += ")";
+    }
+
+    if (digits.length > 2) {
+        result += " " + digits.slice(2, 5);
+    }
+
+    if (digits.length > 5) {
+        result += "-" + digits.slice(5, 7);
+    }
+
+    if (digits.length > 7) {
+        result += "-" + digits.slice(7, 9);
+    }
+
+    return result;
+}
+
+customerPhone.addEventListener("focus", () => {
+    if (!customerPhone.value) {
+        customerPhone.value = "+380";
+    }
+});
+
+customerPhone.addEventListener("input", () => {
+    customerPhone.value = formatPhone(customerPhone.value);
+});
+
+customerPhone.addEventListener("blur", () => {
+    if (customerPhone.value === "+380") {
+        customerPhone.value = "";
+    }
+});
+
+checkoutForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     if (!checkoutForm.reportValidity()) return;
-    if (getCartCount() === 0) return;
 
-    const formData = new FormData(checkoutForm);
+    const phoneDigits = customerPhone.value.replace(/\D/g, "");
 
-    const order = {
-        customer: {
-            name: formData.get("name"),
-            phone: formData.get("phone"),
-            address: formData.get("address"),
-            date: formData.get("date"),
-            time: formData.get("time"),
-            comment: formData.get("comment")
-        },
-        products: getCart(),
-        total: getCartTotal()
-    };
+    if (!/^380\d{9}$/.test(phoneDigits)) {
+        customerPhone.setCustomValidity(
+            "Введіть повний номер телефону"
+        );
 
-    // Поки не надсилаємо персональні дані
-    alert(
-        "Демонстраційний режим. Замовлення сформовано, але не надіслано продавцю."
+        customerPhone.reportValidity();
+        return;
+    }
+
+    customerPhone.setCustomValidity("");
+
+    const cartProducts = getCart();
+
+    if (cartProducts.length === 0) return;
+
+    const submitButton = checkoutForm.querySelector(
+        'button[type="submit"]'
     );
+
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = "Надсилання...";
+    }
+
+    try {
+        const formData = new FormData(checkoutForm);
+
+        const items = cartProducts.map(product => ({
+            id: product.id,
+            quantity: product.quantity
+        }));
+
+        const { data, error } = await supabase.rpc(
+            "create_order",
+            {
+                p_customer_name: String(formData.get("name") || "").trim(),
+                p_customer_phone: String(formData.get("phone") || "").trim(),
+                p_delivery_address: String(formData.get("address") || "").trim(),
+                p_delivery_date: formData.get("date"),
+                p_delivery_time: formData.get("time"),
+                p_comment: String(formData.get("comment") || "").trim(),
+                p_items: items
+            }
+        );
+
+        if (error) throw error;
+
+        const orderId = data;
+
+        clearCart();
+        refreshCart();
+
+        checkoutForm.reset();
+        closeCart();
+
+        showOrderPopup(
+            "success",
+            "Дякуємо за замовлення!",
+            `Ваш номер замовлення: №${orderId}\n\n` +
+            "Ми зв'яжемося з вами для підтвердження."
+        );
+
+    } catch (error) {
+        console.error("Помилка оформлення замовлення:", error);
+
+        showOrderPopup(
+            "error",
+            "Не вдалося оформити замовлення",
+            "Перевірте дані та спробуйте ще раз."
+        );
+
+    } finally {
+        if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = "Підтвердити замовлення";
+        }
+    }
 });
 
 

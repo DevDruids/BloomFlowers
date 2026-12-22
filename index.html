@@ -23,6 +23,9 @@
     <!-- Theme -->
     <meta name="theme-color" content="#243b30">
 
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="./bootstrap/bootstrap-icons.css">
+
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
@@ -34,8 +37,6 @@
 </head>
 
 <body>
-
-    <!-- HEADER -->
     <header class="header">
         <div class="container header-content">
 
@@ -49,7 +50,7 @@
             </nav>
 
             <button type="button" class="cart-button" id="cartButton" aria-label="Відкрити кошик">
-                🛒
+                <i class="bi bi-cart"></i>
                 <span id="cartCount">0</span>
             </button>
 
@@ -64,8 +65,6 @@
     </header>
 
     <main>
-
-        <!-- HERO -->
         <section class="hero" id="home">
             <div class="container hero-content">
 
@@ -94,8 +93,6 @@
 
             </div>
         </section>
-
-        <!-- CATALOG -->
         <section class="catalog section" id="catalog">
             <div class="container">
 
@@ -119,8 +116,6 @@
 
             </div>
         </section>
-
-        <!-- ABOUT -->
         <section class="about section" id="about">
             <div class="container about-content">
 
@@ -150,8 +145,6 @@
 
             </div>
         </section>
-
-        <!-- BENEFITS -->
         <section class="benefits section">
             <div class="container">
 
@@ -183,8 +176,6 @@
                 </div>
             </div>
         </section>
-
-        <!-- CONTACTS -->
         <section class="contacts section" id="contacts">
             <div class="container contacts-content">
 
@@ -208,8 +199,6 @@
         </section>
 
     </main>
-
-    <!-- FOOTER -->
     <footer class="footer">
         <div class="container footer-content">
 
@@ -221,8 +210,6 @@
 
         </div>
     </footer>
-
-    <!-- ORDER MODAL -->
     <div class="modal" id="orderModal" aria-hidden="true">
         <div class="modal-overlay"></div>
 
@@ -247,8 +234,6 @@
             </a>
         </div>
     </div>
-
-    <!-- CART PANEL -->
     <div class="cart-overlay" id="cartOverlay"></div>
 
     <aside class="cart-panel" id="cartPanel" role="dialog" aria-modal="true" aria-labelledby="cartTitle"
@@ -263,8 +248,6 @@
 
         <div class="cart-items" id="cartItems"></div>
 
-
-        <!-- CHECKOUT FORM -->
         <div class="checkout-view" id="checkoutView" hidden>
 
             <button type="button" class="checkout-back" id="checkoutBack">
@@ -289,8 +272,8 @@
                         Номер телефону *
                     </label>
 
-                    <input type="tel" id="customerPhone" name="phone" placeholder="+380XXXXXXXXX" autocomplete="tel"
-                        required pattern="\+?[0-9\s()-]{9,20}">
+                    <input type="tel" id="customerPhone" name="phone" placeholder="+380 (__) ___-__-__"
+                        autocomplete="tel" inputmode="tel" maxlength="19" required>
                 </div>
 
                 <div class="checkout-field">
@@ -346,6 +329,22 @@
             </button>
         </div>
     </aside>
+    <div id="orderPopup" class="order-popup" role="dialog" aria-modal="true" aria-labelledby="orderPopupTitle"
+        aria-describedby="orderPopupMessage" hidden>
+        <div class="order-popup-overlay"></div>
+
+        <div class="order-popup-content">
+            <div id="orderPopupIcon" class="order-popup-icon"></div>
+
+            <h2 id="orderPopupTitle"></h2>
+
+            <p id="orderPopupMessage"></p>
+
+            <button type="button" id="orderPopupClose">
+                Зрозуміло
+            </button>
+        </div>
+    </div>
 
 </body>
 

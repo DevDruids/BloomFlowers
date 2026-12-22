@@ -9,6 +9,7 @@
 
   <link rel="stylesheet" href="css/admin.css">
   <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="./bootstrap/bootstrap-icons.css">
 
   <script type="module" src="js/admin.js"></script>
 </head>
@@ -67,66 +68,79 @@
 
       <div class="dashboard-content">
 
-        <div class="dashboard-heading">
-          <div>
-            <h3>Керування букетами</h3>
-            <p>Товари вашого квіткового магазину</p>
+        <div class="admin-tabs" role="tablist" aria-label="Розділи адмінпанелі">
+
+          <button type="button" class="admin-tab active" id="productsTab" role="tab" aria-selected="true"
+            aria-controls="productsPanel">
+            <i class="bi bi-flower1" aria-hidden="true"></i>
+            Букети
+          </button>
+
+          <button type="button" class="admin-tab" id="ordersTab" role="tab" aria-selected="false"
+            aria-controls="ordersPanel" tabindex="-1">
+            <i class="bi bi-bag-check" aria-hidden="true"></i>
+            Замовлення
+          </button>
+
+        </div>
+
+        <section id="productsPanel" role="tabpanel" aria-labelledby="productsTab">
+
+          <div class="dashboard-heading">
+
+            <div>
+              <h3>Керування букетами</h3>
+            </div>
+
+            <button type="button" id="addProductButton">
+              + Додати букет
+            </button>
+
           </div>
 
-          <button type="button" id="addProductButton">
-            + Додати букет
-          </button>
-        </div>
+          <p id="productsMessage" role="status"></p>
 
-        <p id="productsMessage" role="status"></p>
+          <div class="admin-products" id="adminProducts"></div>
 
-        <div class="admin-products" id="adminProducts">
-          <!-- Букети завантажуються через JavaScript -->
-        </div>
+        </section>
 
-        <section class="product-editor" id="productEditor" hidden>
-          <h3>Редагування букета</h3>
+        <section id="ordersPanel" role="tabpanel" aria-labelledby="ordersTab" hidden>
 
-          <form id="editProductForm">
-            <input type="hidden" id="editProductId">
+          <section class="orders-section" id="ordersSection">
 
-            <div class="form-group">
-              <label for="editProductName">Назва</label>
-              <input type="text" id="editProductName" required maxlength="100">
-            </div>
+            <div class="orders-heading">
 
-            <div class="form-group">
-              <label for="editProductPrice">Ціна (грн)</label>
-              <input type="number" id="editProductPrice" min="0" step="0.01" required>
-            </div>
+              <div class="orders-filters">
+                <label for="ordersFilter">Фільтр замовлень:</label>
 
-            <div class="form-group">
-              <label for="editProductDescription">Опис</label>
-              <textarea id="editProductDescription" rows="4" maxlength="1000"></textarea>
-            </div>
+                <select id="ordersFilter">
+                  <option value="all">Усі замовлення</option>
+                  <option value="new">Нові</option>
+                  <option value="processing">У роботі</option>
+                  <option value="completed">Виконані</option>
+                  <option value="cancelled">Скасовані</option>
+                </select>
+              </div>
 
-            <div class="form-group">
-              <label for="editProductImage">Шлях до фотографії</label>
-              <input type="text" id="editProductImage">
-            </div>
+              <div>
+                <h3>Замовлення</h3>
+                <p>Керування замовленнями покупців</p>
+              </div>
 
-            <label class="availability-field">
-              <input type="checkbox" id="editProductAvailable">
-              Є в наявності
-            </label>
-
-            <div class="editor-actions">
-              <button type="submit" id="saveProductButton">
-                Зберегти
+              <button type="button" id="refreshOrdersButton">
+                Оновити
               </button>
 
-              <button type="button" id="cancelEditButton">
-                Скасувати
-              </button>
             </div>
 
-            <p id="editProductMessage" role="status"></p>
-          </form>
+            <p id="ordersMessage" role="status"></p>
+
+            <div class="admin-orders" id="adminOrders">
+              <!-- Замовлення завантажуються через JavaScript -->
+            </div>
+
+          </section>
+
         </section>
 
       </div>
@@ -134,6 +148,96 @@
     </section>
 
   </main>
+  <section class="product-editor" id="productEditor" hidden>
+
+    <div class="product-modal">
+
+      <h3>Редагування букета</h3>
+
+      <form id="editProductForm">
+
+        <input type="hidden" id="editProductId">
+
+        <div class="form-group">
+
+          <label for="editProductName">
+            Назва
+          </label>
+
+          <input type="text" id="editProductName" required maxlength="100">
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="editProductPrice">
+            Ціна (грн)
+          </label>
+
+          <input type="number" id="editProductPrice" min="0" step="0.01" required>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="editProductDescription">
+            Опис
+          </label>
+
+          <textarea id="editProductDescription" rows="4" maxlength="1000"></textarea>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="productImageFile">
+            Завантажити фотографію з комп'ютера
+          </label>
+
+          <div class="custom-file-upload">
+
+            <input type="file" id="productImageFile" accept="image/jpeg,image/png,image/webp">
+
+            <label for="productImageFile" class="file-upload-btn">
+              <i class="bi bi-image" aria-hidden="true"></i>
+              Вибрати фотографію
+            </label>
+
+            <span id="selectedFileName" class="file-name">
+              Файл не вибрано
+            </span>
+
+          </div>
+
+        </div>
+
+        <label class="availability-field">
+
+          <input type="checkbox" id="editProductAvailable">
+
+          Є в наявності
+
+        </label>
+
+        <div class="editor-actions">
+
+          <button type="submit" id="saveProductButton">
+            Зберегти
+          </button>
+
+          <button type="button" id="cancelEditButton">
+            Скасувати
+          </button>
+
+        </div>
+
+        <p id="editProductMessage" role="status"></p>
+
+      </form>
+
+    </div>
+
+  </section>
 
 </body>
 
